@@ -1,17 +1,46 @@
 import { usePictoMutation } from '@/hooks/useQueryExtension';
 import { useMutationFeedback } from '@/hooks/useMutationFeedback';
+import { fetchAllImages } from '@/api/api-functions/images';
 import { togglefav } from '@/api/api-functions/togglefav';
 import { useDispatch } from 'react-redux';
-import { updateImageFavoriteStatus } from '@/features/imageSlice';
+import { setImageFavoriteStatus } from '@/features/imageSlice';
+import { useQueryClient } from '@tanstack/react-query';
 
 export const useToggleFav = () => {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
 
   const toggleFavouriteMutation = usePictoMutation({
-    mutationFn: async (image_id: string) => togglefav(image_id),
+    mutationFn: (imageId: string) => togglefav(imageId),
+    retry: false,
     autoInvalidateTags: ['images'],
-    onSuccess: (_data, image_id) => {
-      dispatch(updateImageFavoriteStatus(image_id));
+    onSuccess: (data, imageId) => {
+      dispatch(
+        setImageFavoriteStatus({ imageId, isFavourite: data.isFavourite }),
+      );
+    },
+    onError: (_error, imageId) => {
+      void fetchAllImages()
+        .then((response) => {
+          if (!response.success) {
+            throw new Error(
+              response.message || 'Unable to reconcile image favourite status',
+            );
+          }
+          queryClient.setQueryData(['images'], response);
+          const image = response.data?.find((item) => item.id === imageId);
+          if (typeof image?.isFavourite === 'boolean') {
+            dispatch(
+              setImageFavoriteStatus({
+                imageId,
+                isFavourite: image.isFavourite,
+              }),
+            );
+          }
+        })
+        .catch((error: unknown) => {
+          console.error('Failed to reconcile image favourite status:', error);
+        });
     },
   });
   useMutationFeedback(toggleFavouriteMutation, {
@@ -19,7 +48,7 @@ export const useToggleFav = () => {
     showSuccess: false,
   });
   return {
-    toggleFavourite: (id: any) => toggleFavouriteMutation.mutate(id),
+    toggleFavourite: (id: string) => toggleFavouriteMutation.mutate(id),
     toggleFavouritePending: toggleFavouriteMutation.isPending,
   };
 };
