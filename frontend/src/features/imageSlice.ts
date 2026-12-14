@@ -44,6 +44,18 @@ const imageSlice = createSlice({
       }
     },
 
+    setImageFavoriteStatus(
+      state,
+      action: PayloadAction<{ imageId: string; isFavourite: boolean }>,
+    ) {
+      const image = state.images.find(
+        (img) => img.id === action.payload.imageId,
+      );
+      if (image) {
+        image.isFavourite = action.payload.isFavourite;
+      }
+    },
+
     removeImages(state, action: PayloadAction<string[]>) {
       const removed = new Set(action.payload);
       state.images = state.images.filter((img) => !removed.has(img.id));
@@ -68,6 +80,7 @@ export const {
   setCurrentViewIndex,
   closeImageView,
   updateImageFavoriteStatus,
+  setImageFavoriteStatus,
   removeImages,
   clearImages,
 } = imageSlice.actions;

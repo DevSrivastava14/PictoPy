@@ -7,6 +7,11 @@ export interface GetAllVideosResponse extends APIResponse {
   data?: Video[];
 }
 
+export interface ToggleVideoFavoriteResponse extends APIResponse {
+  video_id: string;
+  isFavourite: boolean;
+}
+
 export const fetchAllVideos = async (): Promise<GetAllVideosResponse> => {
   const response = await apiClient.get<GetAllVideosResponse>(
     videosEndpoints.getAllVideos,
@@ -16,8 +21,8 @@ export const fetchAllVideos = async (): Promise<GetAllVideosResponse> => {
 
 export const toggleVideoFav = async (
   video_id: string,
-): Promise<APIResponse> => {
-  const response = await apiClient.post<APIResponse>(
+): Promise<ToggleVideoFavoriteResponse> => {
+  const response = await apiClient.post<ToggleVideoFavoriteResponse>(
     videosEndpoints.setFavourite,
     { video_id },
   );

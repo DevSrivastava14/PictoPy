@@ -82,6 +82,18 @@ const videoSlice = createSlice({
       }
     },
 
+    setVideoFavoriteStatus(
+      state,
+      action: PayloadAction<{ videoId: string; isFavourite: boolean }>,
+    ) {
+      const video = state.videos.find(
+        (vid) => vid.id === action.payload.videoId,
+      );
+      if (video) {
+        video.isFavourite = action.payload.isFavourite;
+      }
+    },
+
     clearVideos(state) {
       state.videos = [];
       state.currentViewIndex = -1;
@@ -96,6 +108,7 @@ export const {
   closeVideoView,
   updateVideoFavoriteStatus,
   removeVideos,
+  setVideoFavoriteStatus,
   clearVideos,
 } = videoSlice.actions;
 
